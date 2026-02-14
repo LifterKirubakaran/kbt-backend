@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KBT BlueMaterials and Suppliers</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    
+    /* Loading Animation */
+    .loader-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    
+    .loader-container.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    
+    .truck-loader {
+      position: relative;
+      width: 200px;
+      height: 80px;
+      animation: drive 2s ease-in-out infinite;
+    }
+    
+    @keyframes drive {
+      0%, 100% { transform: translateX(-50px); }
+      50% { transform: translateX(50px); }
+    }
+    
+    .truck-body {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      width: 120px;
+      height: 50px;
+      background: linear-gradient(145deg, #f4a261, #e76f51);
+      border-radius: 5px 15px 5px 5px;
+      box-shadow: 0 4px 15px rgba(231, 111, 81, 0.4);
+    }
+    
+    .truck-cabin {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      width: 50px;
+      height: 40px;
+      background: linear-gradient(145deg, #2a9d8f, #264653);
+      border-radius: 5px 10px 5px 5px;
+      box-shadow: 0 4px 15px rgba(42, 157, 143, 0.4);
+    }
+    
+    .truck-window {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 35px;
+      height: 20px;
+      background: linear-gradient(145deg, #a8dadc, #457b9d);
+      border-radius: 3px 8px 3px 3px;
+    }
+    
+    .wheel {
+      position: absolute;
+      bottom: 5px;
+      width: 30px;
+      height: 30px;
+      background: #264653;
+      border-radius: 50%;
+      border: 4px solid #e9c46a;
+      animation: spin 0.5s linear infinite;
+    }
+    
+    .wheel::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 10px;
+      height: 10px;
+      background: #e9c46a;
+      border-radius: 50%;
+    }
+    
+    .wheel-front { left: 30px; }
+    .wheel-back { right: 40px; }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .road {
+      width: 300px;
+      height: 4px;
+      background: #e9c46a;
+      border-radius: 2px;
+      margin-top: 20px;
+    }
+    
+    /* Logo Animation */
+    .logo-spin {
+      transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    .logo-spin:hover, .logo-spin.spinning {
+      transform: rotate(360deg);
+    }
+
+    .logo-video {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      object-fit: cover;
+      display: block;
+    }
+    
+    /* Gradient backgrounds */
+    .gradient-blue {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+    }
+    
+    .gradient-card {
+      background: linear-gradient(145deg, #ffffff 0%, #f0f4f8 100%);
+    }
+    
+    .gradient-btn {
+      background: linear-gradient(135deg, #2a9d8f 0%, #264653 100%);
+    }
+    
+    .gradient-btn:hover {
+      background: linear-gradient(135deg, #264653 0%, #2a9d8f 100%);
+    }
+    
+    /* Card hover effects */
+    .product-card {
+      transition: all 0.3s ease;
+    }
+    
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Tracking stages */
+    .stage-complete {
+      background: linear-gradient(135deg, #2a9d8f 0%, #264653 100%);
+      color: white;
+    }
+    
+    .stage-pending {
+      background: #e5e7eb;
+      color: #6b7280;
+    }
+    
+    .wheel-icon {
+      animation: spin 1s linear infinite;
+    }
+    
+    /* Toast notifications */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 16px 24px;
+      border-radius: 12px;
+      color: white;
+      font-weight: 500;
+      z-index: 10000;
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+    }
+    
+    .toast.show {
+      transform: translateX(0);
+    }
+    
+    .toast-success { background: linear-gradient(135deg, #2a9d8f, #264653); }
+    .toast-error { background: linear-gradient(135deg, #e76f51, #9b2226); }
+    
+    /* Menu animation */
+    .menu-item {
+      transition: all 0.2s ease;
+    }
+    
+    .menu-item:hover {
+      transform: translateX(5px);
+      background: rgba(42, 157, 143, 0.1);
+    }
+    
+    /* Modal */
+    .modal-backdrop {
+      background: rgba(13, 27, 42, 0.8);
+      backdrop-filter: blur(4px);
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: #1e3a5f;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: #2a9d8f;
+      border-radius: 4px;
+    }
+    
+    /* Quantity buttons */
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      transition: all 0.2s ease;
+    }
+    
+    .qty-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-gray-100 overflow-auto"><!-- Loading Screen -->
+  <div id="loader" class="loader-container">
+   <div class="truck-loader">
+    <div class="truck-body"></div>
+    <div class="truck-cabin">
+     <div class="truck-window"></div>
+    </div>
+    <div class="wheel wheel-front"></div>
+    <div class="wheel wheel-back"></div>
+   </div>
+   <div class="road"></div>
+   <p class="text-white mt-8 text-xl font-semibold">Loading KBT BlueMaterials...</p>
+  </div><!-- Toast Container -->
+  <div id="toast" class="toast"></div><!-- Main App Container -->
+  <div id="app" class="min-h-full w-full"><!-- Login Screen -->
+   <div id="loginScreen" class="min-h-full w-full gradient-blue flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+     <div class="text-center mb-8">
+      <div id="mainLogo" class="logo-spin inline-block cursor-pointer mb-4 w-[100px] h-[100px]" onclick="spinLogo()">
+       <video class="logo-video drop-shadow-2xl" src="/logo.mp4" autoplay muted loop playsinline></video>
+      </div>
+      <h1 id="companyTitle" class="text-3xl font-bold text-white mb-2">KBT BlueMaterials</h1>
+      <p id="companyTagline" class="text-gray-300">Quality Construction Materials</p>
+     </div>
+     <div class="gradient-card rounded-2xl p-8 shadow-2xl">
+      <div class="flex mb-6 bg-gray-200 rounded-xl p-1"><button onclick="setLoginType('admin')" id="adminTab" class="flex-1 py-3 rounded-lg font-semibold transition-all gradient-btn text-white">Admin</button> <button onclick="setLoginType('user')" id="userTab" class="flex-1 py-3 rounded-lg font-semibold transition-all text-gray-600">Customer</button>
+      </div><!-- Admin Login Form -->
+      <div id="adminLoginForm">
+       <div class="mb-4"><label class="block text-gray-700 font-medium mb-2">Username</label> <input type="text" id="adminUsername" placeholder="Enter username" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none transition-all">
+       </div>
+       <div class="mb-6"><label class="block text-gray-700 font-medium mb-2">Password</label> <input type="password" id="adminPassword" placeholder="Enter password" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none transition-all">
+       </div><button onclick="adminLogin()" class="w-full py-4 gradient-btn text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all"> Login as Admin </button>
+      </div><!-- User Login Form -->
+      <div id="userLoginForm" class="hidden">
+       <div class="mb-4"><label class="block text-gray-700 font-medium mb-2">Name</label> <input type="text" id="userName" placeholder="Enter your name" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none transition-all">
+       </div>
+       <div class="mb-4"><label class="block text-gray-700 font-medium mb-2">Phone / Email</label> <input type="text" id="userContact" placeholder="Enter phone or email" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none transition-all">
+       </div><button onclick="userLogin()" class="w-full py-4 gradient-btn text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all"> Continue as Customer </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Admin Dashboard -->
+   <div id="adminDashboard" class="min-h-full w-full hidden"><!-- Admin Header -->
+    <header class="gradient-blue text-white p-4 sticky top-0 z-50 shadow-lg">
+     <div class="flex items-center justify-between max-w-7xl mx-auto">
+      <div class="flex items-center gap-3">
+       <div class="logo-spin cursor-pointer w-[50px] h-[50px]" onclick="spinLogo()">
+        <video class="logo-video" src="/logo.mp4" autoplay muted loop playsinline></video>
+       </div>
+       <div>
+        <h1 class="font-bold text-lg">KBT BlueMaterials</h1>
+        <p class="text-xs text-gray-300">Admin Panel</p>
+       </div>
+      </div>
+      <div class="relative"><button id="adminMenuButton" onclick="toggleAdminMenu()" class="p-2 hover:bg-white/10 rounded-lg transition-all">
+        <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+        </svg></button>
+       <div id="adminMenu" class="hidden absolute right-0 top-12 bg-white rounded-xl shadow-2xl overflow-hidden min-w-48 z-50"><button onclick="showAdminSection('home')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">🏠</span> Home </button> <button onclick="showAdminSection('products')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">📦</span> Products </button> <button onclick="showAdminSection('stock')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">📊</span> Stock </button> <button onclick="showAdminSection('analysis')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">📈</span> Analysis </button> <button onclick="showAdminSection('tracking')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">🚚</span> Tracking </button> <button onclick="showAdminSection('contact')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">📞</span> Contact </button>
+        <hr><button onclick="logout()" class="menu-item w-full px-4 py-3 text-left text-red-500 flex items-center gap-3"> <span class="text-xl">🚪</span> Logout </button>
+       </div>
+      </div>
+     </div>
+    </header><!-- Admin Content Sections -->
+    <main class="p-4 max-w-7xl mx-auto"><!-- Admin Home -->
+     <section id="adminHome" class="admin-section">
+      <div class="gradient-card rounded-2xl p-6 shadow-xl mb-6">
+       <div class="text-center">
+        <div class="logo-spin inline-block cursor-pointer mb-4 w-[120px] h-[120px]" onclick="spinLogo()">
+         <video class="logo-video" src="/logo.mp4" autoplay muted loop playsinline></video>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">KBT BlueMaterials &amp; Suppliers</h2>
+        <p class="text-gray-600 mb-4">Your Trusted Partner in Construction Materials</p>
+        <div class="flex flex-wrap justify-center gap-4 text-sm text-gray-500"><span class="bg-teal-100 px-4 py-2 rounded-full">🏗️ All Varieties of Sand</span> <span class="bg-orange-100 px-4 py-2 rounded-full">🧱 Quality Bricks</span> <span class="bg-blue-100 px-4 py-2 rounded-full">📦 Bulk Orders</span>
+        </div>
+       </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+       <div class="gradient-card rounded-xl p-6 shadow-lg text-center">
+        <div class="text-4xl mb-2">
+         📦
+        </div>
+        <h3 class="font-bold text-xl text-gray-800" id="totalProductsCount">0</h3>
+        <p class="text-gray-500">Total Products</p>
+       </div>
+       <div class="gradient-card rounded-xl p-6 shadow-lg text-center">
+        <div class="text-4xl mb-2">
+         🚚
+        </div>
+        <h3 class="font-bold text-xl text-gray-800" id="totalOrdersCount">0</h3>
+        <p class="text-gray-500">Active Orders</p>
+       </div>
+       <div class="gradient-card rounded-xl p-6 shadow-lg text-center">
+        <div class="text-4xl mb-2">
+         ⭐
+        </div>
+        <h3 class="font-bold text-xl text-gray-800" id="totalReviewsCount">0</h3>
+        <p class="text-gray-500">Customer Reviews</p>
+       </div>
+      </div>
+     </section><!-- Admin Products Section -->
+     <section id="adminProducts" class="admin-section hidden">
+      <div class="flex justify-between items-center mb-6">
+       <h2 class="text-2xl font-bold text-gray-800">Products Management</h2><button onclick="openProductModal()" class="gradient-btn text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"> <span class="text-xl">+</span> Add Product </button>
+      </div>
+      <div id="adminProductsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Products will be rendered here -->
+      </div>
+     </section><!-- Admin Stock Section -->
+     <section id="adminStock" class="admin-section hidden">
+      <div class="flex justify-between items-center mb-6">
+       <h2 class="text-2xl font-bold text-gray-800">Stock Management</h2><button onclick="downloadStockPDF()" class="gradient-btn text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"> 📥 Download PDF </button>
+      </div>
+      <div class="gradient-card rounded-2xl shadow-xl overflow-hidden">
+       <div class="overflow-x-auto">
+        <table class="w-full">
+         <thead class="gradient-blue text-white">
+          <tr>
+           <th class="px-4 py-4 text-left">SI.No</th>
+           <th class="px-4 py-4 text-left">Product ID</th>
+           <th class="px-4 py-4 text-left">Product Name</th>
+           <th class="px-4 py-4 text-left">Price (₹)</th>
+           <th class="px-4 py-4 text-left">Quantity</th>
+           <th class="px-4 py-4 text-left">Stock In</th>
+          </tr>
+         </thead>
+         <tbody id="stockTableBody"><!-- Stock data will be rendered here -->
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </section><!-- Admin Analysis Section -->
+     <section id="adminAnalysis" class="admin-section hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Sales Analysis</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+       <div class="gradient-card rounded-2xl p-6 shadow-xl">
+        <h3 class="font-bold text-lg text-gray-800 mb-4">📅 Date-wise Sales</h3><input type="date" id="analysisDate" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none mb-4" onchange="updateSalesChart()">
+        <div class="aspect-square max-h-64">
+         <canvas id="salesChart"></canvas>
+        </div>
+       </div>
+       <div class="gradient-card rounded-2xl p-6 shadow-xl">
+        <h3 class="font-bold text-lg text-gray-800 mb-4">💰 Profit Analysis</h3>
+        <div class="mb-4"><label class="block text-gray-600 text-sm mb-2">Select Date Range</label> <input type="date" id="profitDate" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none" onchange="updateProfitDisplay()">
+        </div>
+        <div class="mb-4"><label class="block text-gray-600 text-sm mb-2">Search by Product</label> <input type="text" id="profitProductSearch" placeholder="Enter product name" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none" onkeyup="searchProductProfit()">
+        </div>
+        <div class="gradient-blue rounded-xl p-4 text-white text-center">
+         <p class="text-sm opacity-80">Total Profit</p>
+         <p id="totalProfit" class="text-3xl font-bold">₹0</p>
+        </div>
+       </div>
+      </div>
+     </section><!-- Admin Tracking Section -->
+     <section id="adminTracking" class="admin-section hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Order Tracking Management</h2>
+      <div class="gradient-card rounded-2xl p-6 shadow-xl mb-6">
+       <div class="flex gap-4 mb-4"><input type="text" id="adminTrackingId" placeholder="Enter Tracking ID" class="flex-1 px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none"> <button onclick="searchAdminTracking()" class="gradient-btn text-white px-6 py-3 rounded-xl font-semibold">Search</button>
+       </div>
+      </div>
+      <div id="adminTrackingResult" class="hidden">
+       <div class="gradient-card rounded-2xl p-6 shadow-xl">
+        <h3 class="font-bold text-lg text-gray-800 mb-6">Update Tracking Status</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+         <div id="stage1" class="stage-pending rounded-xl p-4 text-center cursor-pointer transition-all" onclick="updateTrackingStage(1)">
+          <div class="text-4xl mb-2">
+           📋
+          </div>
+          <p class="font-semibold">Order Received</p>
+          <p id="stage1Time" class="text-xs mt-2">Click to update</p>
+         </div>
+         <div id="stage2" class="stage-pending rounded-xl p-4 text-center cursor-pointer transition-all" onclick="updateTrackingStage(2)">
+          <div class="text-4xl mb-2">
+           📦
+          </div>
+          <p class="font-semibold">Product Loading</p>
+          <p id="stage2Time" class="text-xs mt-2">Click to update</p>
+         </div>
+         <div id="stage3" class="stage-pending rounded-xl p-4 text-center cursor-pointer transition-all" onclick="updateTrackingStage(3)">
+          <div class="text-4xl mb-2">
+           🚚
+          </div>
+          <p class="font-semibold">Out for Delivery</p>
+          <p id="stage3Time" class="text-xs mt-2">Click to update</p>
+         </div>
+         <div id="stage4" class="stage-pending rounded-xl p-4 text-center cursor-pointer transition-all" onclick="updateTrackingStage(4)">
+          <div class="text-4xl mb-2">
+           ✅
+          </div>
+          <p class="font-semibold">Delivered</p>
+          <p id="stage4Time" class="text-xs mt-2">Click to update</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section><!-- Admin Contact Section -->
+     <section id="adminContact" class="admin-section hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Contact Information</h2>
+      <div class="gradient-card rounded-2xl p-6 shadow-xl">
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-6"><a href="tel:7418134759" class="flex flex-col items-center p-6 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl text-white hover:shadow-xl transition-all">
+         <div class="text-5xl mb-4">
+          📞
+         </div><p class="font-semibold text-lg">Phone</p><p id="contactPhone" class="mt-2">7418134759</p></a> <a href="https://wa.me/917418134759" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center p-6 bg-gradient-to-br from-green-500 to-green-700 rounded-xl text-white hover:shadow-xl transition-all">
+         <div class="text-5xl mb-4">
+          💬
+         </div><p class="font-semibold text-lg">WhatsApp</p><p id="contactWhatsapp" class="mt-2">7418134759</p></a> <a href="https://instagram.com/kirubakaran" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center p-6 bg-gradient-to-br from-pink-500 to-purple-700 rounded-xl text-white hover:shadow-xl transition-all">
+         <div class="text-5xl mb-4">
+          📸
+         </div><p class="font-semibold text-lg">Instagram</p><p id="contactInstagram" class="mt-2">@kirubakaran</p></a>
+       </div>
+      </div>
+     </section>
+    </main>
+   </div><!-- User Dashboard -->
+   <div id="userDashboard" class="min-h-full w-full hidden"><!-- User Header -->
+    <header class="gradient-blue text-white p-4 sticky top-0 z-50 shadow-lg">
+     <div class="flex items-center justify-between max-w-7xl mx-auto">
+      <div class="flex items-center gap-3">
+       <div class="logo-spin cursor-pointer w-[50px] h-[50px]" onclick="spinLogo()">
+        <video class="logo-video" src="/logo.mp4" autoplay muted loop playsinline></video>
+       </div>
+       <div>
+        <h1 class="font-bold text-lg">KBT BlueMaterials</h1>
+        <p class="text-xs text-gray-300">Welcome, <span id="userWelcomeName">Customer</span></p>
+       </div>
+      </div>
+      <div class="relative"><button id="userMenuButton" onclick="toggleUserMenu()" class="p-2 hover:bg-white/10 rounded-lg transition-all">
+        <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 20 20"><path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+        </svg></button>
+       <div id="userMenu" class="hidden absolute right-0 top-12 bg-white rounded-xl shadow-2xl overflow-hidden min-w-48 z-50"><button onclick="showUserSection('home')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">🏠</span> Home </button> <button onclick="showUserSection('products')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">📦</span> Products </button> <button onclick="showUserSection('tracking')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">🚚</span> Tracking </button> <button onclick="showUserSection('contact')" class="menu-item w-full px-4 py-3 text-left text-gray-700 flex items-center gap-3"> <span class="text-xl">📞</span> Contact </button>
+        <hr><button onclick="logout()" class="menu-item w-full px-4 py-3 text-left text-red-500 flex items-center gap-3"> <span class="text-xl">🚪</span> Logout </button>
+       </div>
+      </div>
+     </div>
+    </header><!-- User Content Sections -->
+    <main class="p-4 max-w-7xl mx-auto"><!-- User Home -->
+     <section id="userHome" class="user-section">
+      <div class="gradient-card rounded-2xl p-6 shadow-xl mb-6">
+       <div class="text-center">
+        <div class="logo-spin inline-block cursor-pointer mb-4 w-[120px] h-[120px]" onclick="spinLogo()">
+         <video class="logo-video" src="/logo.mp4" autoplay muted loop playsinline></video>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">KBT BlueMaterials &amp; Suppliers</h2>
+        <p class="text-gray-600 mb-6">Premium Quality Construction Materials</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+         <div class="bg-teal-50 p-4 rounded-xl">
+          <div class="text-3xl mb-2">
+           🏗️
+          </div>
+          <h3 class="font-semibold text-teal-800">Premium Sand</h3>
+          <p class="text-sm text-teal-600">All varieties available</p>
+         </div>
+         <div class="bg-orange-50 p-4 rounded-xl">
+          <div class="text-3xl mb-2">
+           🧱
+          </div>
+          <h3 class="font-semibold text-orange-800">Quality Bricks</h3>
+          <p class="text-sm text-orange-600">Durable &amp; Strong</p>
+         </div>
+         <div class="bg-blue-50 p-4 rounded-xl">
+          <div class="text-3xl mb-2">
+           🚚
+          </div>
+          <h3 class="font-semibold text-blue-800">Fast Delivery</h3>
+          <p class="text-sm text-blue-600">Across the region</p>
+         </div>
+        </div><button onclick="showUserSection('products')" class="gradient-btn text-white px-8 py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all"> Browse Products → </button>
+       </div>
+      </div>
+     </section><!-- User Products Section -->
+     <section id="userProducts" class="user-section hidden">
+      <div class="mb-6">
+       <div class="relative"><input type="text" id="productSearch" placeholder="🔍 Search products..." class="w-full px-6 py-4 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none text-lg" onkeyup="filterUserProducts()">
+       </div>
+      </div>
+      <div id="userProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 product-grid"><!-- Products will be rendered here -->
+      </div>
+     </section><!-- User Tracking Section -->
+     <section id="userTracking" class="user-section hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Track Your Order</h2>
+      <div class="gradient-card rounded-2xl p-6 shadow-xl mb-6">
+       <div class="flex gap-4 mb-4"><input type="text" id="userTrackingId" placeholder="Enter your Tracking ID" class="flex-1 px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none"> <button onclick="searchUserTracking()" class="gradient-btn text-white px-6 py-3 rounded-xl font-semibold">Track</button>
+       </div>
+      </div>
+      <div id="userTrackingResult" class="hidden">
+       <div class="gradient-card rounded-2xl p-6 shadow-xl">
+        <h3 class="font-bold text-lg text-gray-800 mb-6">Order Status</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+         <div id="userStage1" class="stage-pending rounded-xl p-4 text-center transition-all">
+          <div class="text-4xl mb-2">
+           📋
+          </div>
+          <p class="font-semibold">Order Received</p>
+          <p id="userStage1Time" class="text-xs mt-2">Pending</p>
+         </div>
+         <div id="userStage2" class="stage-pending rounded-xl p-4 text-center transition-all">
+          <div class="text-4xl mb-2">
+           📦
+          </div>
+          <p class="font-semibold">Product Loading</p>
+          <p id="userStage2Time" class="text-xs mt-2">Pending</p>
+         </div>
+         <div id="userStage3" class="stage-pending rounded-xl p-4 text-center transition-all">
+          <div class="text-4xl mb-2" id="userStage3Icon">
+           🚚
+          </div>
+          <p class="font-semibold">Out for Delivery</p>
+          <p id="userStage3Time" class="text-xs mt-2">Pending</p>
+         </div>
+         <div id="userStage4" class="stage-pending rounded-xl p-4 text-center transition-all">
+          <div class="text-4xl mb-2">
+           ✅
+          </div>
+          <p class="font-semibold">Delivered</p>
+          <p id="userStage4Time" class="text-xs mt-2">Pending</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section><!-- User Contact Section -->
+     <section id="userContact" class="user-section hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Contact Us</h2>
+      <div class="gradient-card rounded-2xl p-6 shadow-xl">
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-6"><a href="tel:7418134759" class="flex flex-col items-center p-6 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl text-white hover:shadow-xl transition-all transform hover:-translate-y-1">
+         <div class="text-5xl mb-4">
+          📞
+         </div><p class="font-semibold text-lg">Call Us</p><p class="mt-2">7418134759</p></a> <a href="https://wa.me/917418134759" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center p-6 bg-gradient-to-br from-green-500 to-green-700 rounded-xl text-white hover:shadow-xl transition-all transform hover:-translate-y-1">
+         <div class="text-5xl mb-4">
+          💬
+         </div><p class="font-semibold text-lg">WhatsApp</p><p class="mt-2">7418134759</p></a> <a href="https://instagram.com/kirubakaran" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center p-6 bg-gradient-to-br from-pink-500 to-purple-700 rounded-xl text-white hover:shadow-xl transition-all transform hover:-translate-y-1">
+         <div class="text-5xl mb-4">
+          📸
+         </div><p class="font-semibold text-lg">Instagram</p><p class="mt-2">@kirubakaran</p></a>
+       </div>
+      </div>
+     </section>
+    </main>
+   </div>
+  </div><!-- Product Modal -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden">
+   <div class="modal-backdrop absolute inset-0" onclick="closeProductModal()"></div>
+   <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg max-h-[90%] overflow-auto">
+    <div class="gradient-card rounded-2xl p-6 shadow-2xl m-4">
+     <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-bold text-gray-800" id="modalTitle">Add New Product</h3><button onclick="closeProductModal()" class="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+     </div>
+     <div class="space-y-4">
+      <div><label class="block text-gray-700 font-medium mb-2">Product Image URL</label> <input type="text" id="productImage" placeholder="Enter image URL or emoji (e.g., 🏗️)" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none">
+      </div>
+      <div><label class="block text-gray-700 font-medium mb-2">Product Name</label> <input type="text" id="productName" placeholder="Enter product name" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none">
+      </div>
+      <div><label class="block text-gray-700 font-medium mb-2">Price (₹)</label> <input type="number" id="productPrice" placeholder="Enter price" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none">
+      </div>
+      <div><label class="block text-gray-700 font-medium mb-2">Quantity</label> <input type="number" id="productQuantity" placeholder="Enter quantity" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-teal-500 focus:outline-none">
+      </div>
+      <div class="flex gap-4 pt-4"><button onclick="saveProduct()" class="flex-1 gradient-btn text-white py-3 rounded-xl font-semibold">Save</button> <button onclick="updateProduct()" id="updateBtn" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-xl font-semibold hidden">Update</button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Product Detail Modal -->
+  <div id="productDetailModal" class="fixed inset-0 z-50 hidden">
+   <div class="modal-backdrop absolute inset-0" onclick="closeProductDetailModal()"></div>
+   <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg max-h-[90%] overflow-auto">
+    <div class="gradient-card rounded-2xl p-6 shadow-2xl m-4"><button onclick="closeProductDetailModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl">×</button>
+     <div id="productDetailContent"><!-- Product details will be rendered here -->
+     </div>
+    </div>
+   </div>
+  </div>
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyB7DiD3kryep2NbFbiET981haOKxcuvtt4",
+      authDomain: "mit024-kirubakaranv.firebaseapp.com",
+      projectId: "mit024-kirubakaranv",
+      storageBucket: "mit024-kirubakaranv.firebasestorage.app",
+      messagingSenderId: "246508134362",
+      appId: "1:246508134362:web:38e2b29882f67bbd106ae3",
+      measurementId: "G-TSMSQ3NKN4"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Make auth functions available globally for inline event handlers
+    window.auth = auth;
+    window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+    window.signOut = signOut;
+
+    // ==================== CONFIGURATION ====================
+    const defaultConfig = {
+      company_name: 'KBT BlueMaterials & Suppliers',
+      tagline: 'Quality Construction Materials',
+      phone_number: '7418134759',
+      whatsapp_number: '7418134759',
+      instagram_handle: '@kirubakaran'
+    };
+
+    let config = { ...defaultConfig };
+    let currentUser = null;
+    let isAdmin = false;
+    let allData = [];
+    let products = [];
+    let reviews = [];
+    let trackings = [];
+    let salesChart = null;
+    let editingProductId = null;
+    let currentTrackingId = null;
+    let apiToken = null;
+
+    // ==================== SDK INITIALIZATION ====================
+    async function initApp() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...defaultConfig, ...newConfig };
+            updateUIWithConfig();
+          },
+          mapToCapabilities: (cfg) => ({
+             // ... capabilities
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['company_name', cfg.company_name || defaultConfig.company_name],
+            ['tagline', cfg.tagline || defaultConfig.tagline],
+            ['phone_number', cfg.phone_number || defaultConfig.phone_number],
+            ['whatsapp_number', cfg.whatsapp_number || defaultConfig.whatsapp_number],
+            ['instagram_handle', cfg.instagram_handle || defaultConfig.instagram_handle]
+          ])
+        });
+      }
+
+      // Restore API token (admin sessions)
+      apiToken = sessionStorage.getItem('apiToken');
+
+      // Initialize Data SDK - simulate or use real API
+      fetchDataFromAPI();
+
+      // Audio/Auth Listener
+      onAuthStateChanged(auth, async (user) => {
+          if (user) {
+              if(user.email === 'kkmine2118@gmail.com') {
+                  await ensureApiToken(user);
+                  handleAdminLoginSuccess(user);
+              } else {
+                  // User logged in
+                  console.log('User logged in:', user.email);
+              }
+          } else {
+              // User logged out
+          }
+      });
+
+      // Hide loader after init
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+      }, 2000);
+    }
+
+    async function fetchDataFromAPI() {
+        try {
+            const authHeaders = apiToken ? { Authorization: `Bearer ${apiToken}` } : {};
+            // In a real scenario, we would fetch from the backend:
+            const [pRes, rRes, tRes] = await Promise.all([
+                fetch('/api/products'),
+                fetch('/api/reviews'),
+                fetch('/api/trackings', { headers: authHeaders })
+            ]);
+            
+            if(pRes.ok) products = await pRes.json();
+            if(rRes.ok) reviews = await rRes.json();
+            if(tRes.ok) trackings = await tRes.json();
+            
+            updateCounts();
+        } catch (e) {
+            console.log("Running in offline/demo mode or API failed", e);
+        }
+    }
+
+    function updateCounts() {
+      document.getElementById('totalProductsCount').textContent = products.length;
+      document.getElementById('totalOrdersCount').textContent = trackings.length;
+      document.getElementById('totalReviewsCount').textContent = reviews.length;
+    }
+
+    function updateUIWithConfig() {
+      const phoneLinks = document.querySelectorAll('a[href^="tel:"]');
+      phoneLinks.forEach(link => {
+        link.href = `tel:${config.phone_number}`;
+        link.querySelector('p:last-child')?.textContent && (link.querySelector('p:last-child').textContent = config.phone_number);
+      });
+    }
+
+    // ==================== AUTHENTICATION ====================
+    let loginType = 'admin';
+    
+    async function ensureApiToken(user) {
+      if (!user) return null;
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch('/api/auth/firebase-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ idToken })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || data.message || 'Failed to get API token');
+        }
+        apiToken = data.token;
+        sessionStorage.setItem('apiToken', apiToken);
+        return data;
+      } catch (error) {
+        console.error('API token error:', error);
+        showToast('Failed to get API token', 'error');
+        return null;
+      }
+    }
+
+    window.setLoginType = function(type) {
+      loginType = type;
+      const adminTab = document.getElementById('adminTab');
+      const userTab = document.getElementById('userTab');
+      const adminForm = document.getElementById('adminLoginForm');
+      const userForm = document.getElementById('userLoginForm');
+      
+      if (type === 'admin') {
+        adminTab.classList.add('gradient-btn', 'text-white');
+        adminTab.classList.remove('text-gray-600');
+        userTab.classList.remove('gradient-btn', 'text-white');
+        userTab.classList.add('text-gray-600');
+        adminForm.classList.remove('hidden');
+        userForm.classList.add('hidden');
+      } else {
+        userTab.classList.add('gradient-btn', 'text-white');
+        userTab.classList.remove('text-gray-600');
+        adminTab.classList.remove('gradient-btn', 'text-white');
+        adminTab.classList.add('text-gray-600');
+        userForm.classList.remove('hidden');
+        adminForm.classList.add('hidden');
+      }
+    };
+
+    window.adminLogin = async function() {
+      const username = document.getElementById('adminUsername').value;
+      const password = document.getElementById('adminPassword').value;
+      
+      if (!username || !password) {
+        showToast('Please enter email and password!', 'error');
+        return;
+      }
+      
+      showToast('Authenticating...', 'success');
+      
+      try {
+          const res = await fetch('/api/auth/admin-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: username, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showToast(data.error || data.message || 'Login Failed', 'error');
+            return;
+          }
+          apiToken = data.token;
+          sessionStorage.setItem('apiToken', apiToken);
+          handleAdminLoginSuccess({ email: data.email || username });
+      } catch (error) {
+          console.error("Auth Error", error);
+          showToast('Login Failed: ' + error.message, 'error');
+      }
+    };
+
+    function handleAdminLoginSuccess(user) {
+        isAdmin = true;
+        currentUser = { name: 'Admin', role: 'admin', email: user.email };
+        showToast('Welcome, Admin!', 'success');
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        renderAdminProducts();
+        renderStockTable();
+        initSalesChart();
+    }
+
+    window.userLogin = function() {
+      const name = document.getElementById('userName').value;
+      const contact = document.getElementById('userContact').value;
+      
+      if (!name || !contact) {
+        showToast('Please fill all fields!', 'error');
+        return;
+      }
+      
+      isAdmin = false;
+      currentUser = { name, contact, role: 'user' };
+      document.getElementById('userWelcomeName').textContent = name;
+      showToast(`Welcome, ${name}!`, 'success');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('userDashboard').classList.remove('hidden');
+      renderUserProducts();
+    };
+
+    window.logout = function() {
+      signOut(auth).then(() => {
+          currentUser = null;
+          isAdmin = false;
+          apiToken = null;
+          sessionStorage.removeItem('apiToken');
+          document.getElementById('adminDashboard').classList.add('hidden');
+          document.getElementById('userDashboard').classList.add('hidden');
+          document.getElementById('loginScreen').classList.remove('hidden');
+          document.getElementById('adminUsername').value = '';
+          document.getElementById('adminPassword').value = '';
+          showToast('Logged out successfully!', 'success');
+      }).catch((error) => {
+          showToast('Error logging out', 'error');
+      });
+    };
+
+    // ==================== MENU FUNCTIONS ====================
+    window.toggleAdminMenu = function() {
+      document.getElementById('adminMenu').classList.toggle('hidden');
+    };
+
+    window.toggleUserMenu = function() {
+      document.getElementById('userMenu').classList.toggle('hidden');
+    };
+
+    window.showAdminSection = function(section) {
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`admin${section.charAt(0).toUpperCase() + section.slice(1)}`).classList.remove('hidden');
+      document.getElementById('adminMenu').classList.add('hidden');
+      
+      if (section === 'products') renderAdminProducts();
+      if (section === 'stock') renderStockTable();
+    }
+
+    window.showUserSection = function(section) {
+      document.querySelectorAll('.user-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`user${section.charAt(0).toUpperCase() + section.slice(1)}`).classList.remove('hidden');
+      document.getElementById('userMenu').classList.add('hidden');
+      
+      if (section === 'products') renderUserProducts();
+    }
+
+    // ==================== LOGO ANIMATION ====================
+    window.spinLogo = function() {
+      document.querySelectorAll('.logo-spin').forEach(logo => {
+        logo.classList.add('spinning');
+        setTimeout(() => logo.classList.remove('spinning'), 800);
+      });
+    };
+
+    // ==================== TOAST NOTIFICATIONS ====================
+    window.showToast = function(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast toast-${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    };
+
+    // ==================== PRODUCT MANAGEMENT ====================
+    window.openProductModal = function(productStr = null) {
+      let product = null;
+      if(productStr) {
+          try {
+             product = typeof productStr === 'string' ? JSON.parse(decodeURIComponent(productStr)) : productStr;
+          } catch(e) { console.error(e); }
+      }
+
+      editingProductId = product ? product._id : null;
+      document.getElementById('modalTitle').textContent = product ? 'Edit Product' : 'Add New Product';
+      document.getElementById('productImage').value = product?.imageUrl || '';
+      document.getElementById('productName').value = product?.name || '';
+      document.getElementById('productPrice').value = product?.price || '';
+      document.getElementById('productQuantity').value = product?.quantity || '';
+      
+      if (product) {
+        document.querySelector('#productModal button[onclick="window.saveProduct()"]')?.classList.add('hidden');
+        document.getElementById('updateBtn').classList.remove('hidden');
+      } else {
+        const saveBtn = document.querySelector('#productModal button[onclick="window.saveProduct()"]');
+        if(saveBtn) saveBtn.classList.remove('hidden');
+        document.getElementById('updateBtn').classList.add('hidden');
+      }
+      
+      document.getElementById('productModal').classList.remove('hidden');
+    };
+
+    window.closeProductModal = function() {
+      document.getElementById('productModal').classList.add('hidden');
+      editingProductId = null;
+    };
+
+    window.saveProduct = async function() {
+      const imageUrl = document.getElementById('productImage').value || '📦';
+      const name = document.getElementById('productName').value;
+      const price = parseFloat(document.getElementById('productPrice').value);
+      const quantity = parseInt(document.getElementById('productQuantity').value);
+
+      if (!name || !price || !quantity) {
+        showToast('Please fill all fields!', 'error');
+        return;
+      }
+      
+      if (!apiToken) {
+        showToast('Admin session expired. Please log in again.', 'error');
+        return;
+      }
+
+      try {
+          const res = await fetch('/api/products', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(apiToken ? { Authorization: `Bearer ${apiToken}` } : {})
+              },
+              body: JSON.stringify({ name, price, quantity, imageUrl })
+          });
+          
+          const data = await res.json().catch(() => ({}));
+          if(res.ok) {
+              const newProd = data.product || data;
+              if (newProd?._id) products.push(newProd);
+              updateCounts();
+              renderAdminProducts();
+              closeProductModal();
+              showToast('Product added successfully!', 'success');
+          } else {
+              showToast(data.error || data.message || 'Failed to save product', 'error');
+          }
+      } catch(e) {
+          showToast('Error saving product', 'error');
+      }
+    };
+
+    window.updateProduct = async function() {
+      if (!editingProductId) return;
+      if (!apiToken) {
+        showToast('Admin session expired. Please log in again.', 'error');
+        return;
+      }
+
+      const imageUrl = document.getElementById('productImage').value || '📦';
+      const name = document.getElementById('productName').value;
+      const price = parseFloat(document.getElementById('productPrice').value);
+      const quantity = parseInt(document.getElementById('productQuantity').value);
+
+      try {
+          const res = await fetch(`/api/products/${editingProductId}`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(apiToken ? { Authorization: `Bearer ${apiToken}` } : {})
+              },
+              body: JSON.stringify({ name, price, quantity, imageUrl })
+          });
+          
+          const data = await res.json().catch(() => ({}));
+          if(res.ok) {
+              const updatedProd = data.product || data;
+              const index = products.findIndex(p => p._id === editingProductId);
+              if(index !== -1 && updatedProd?._id) products[index] = updatedProd;
+              
+              renderAdminProducts();
+              closeProductModal();
+              showToast('Product updated successfully!', 'success');
+          } else {
+              showToast(data.error || data.message || 'Failed to update product', 'error');
+          }
+      } catch(e) {
+          showToast('Error updating product', 'error');
+      }
+    };
+
+    window.deleteProduct = async function(id) {
+      if(!confirm("Delete this product?")) return;
+      if (!apiToken) {
+        showToast('Admin session expired. Please log in again.', 'error');
+        return;
+      }
+      try {
+          const res = await fetch(`/api/products/${id}`, { 
+            method: 'DELETE',
+            headers: apiToken ? { Authorization: `Bearer ${apiToken}` } : {}
+          });
+          const data = await res.json().catch(() => ({}));
+          if(res.ok) {
+              products = products.filter(p => p._id !== id);
+              updateCounts();
+              renderAdminProducts();
+              showToast('Product deleted!', 'success');
+          } else {
+              showToast(data.error || data.message || 'Failed to delete product', 'error');
+          }
+      } catch(e) {
+           showToast('Error deleting product', 'error');
+      }
+    };
+
+    window.renderAdminProducts = function() {
+      const container = document.getElementById('adminProductsGrid');
+      
+      if (products.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-12">
+            <div class="text-6xl mb-4">📦</div>
+            <p class="text-gray-500 text-lg">No products yet. Add your first product!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = products.map(product => {
+        const isEmoji = product.imageUrl && product.imageUrl.length <= 4;
+        const encodedProd = encodeURIComponent(JSON.stringify(product));
+        
+        return `
+          <div class="product-card gradient-card rounded-2xl shadow-xl overflow-hidden">
+            <div class="h-40 gradient-blue flex items-center justify-center">
+              ${isEmoji ? 
+                `<span class="text-7xl">${product.imageUrl}</span>` : 
+                `<img src="${product.imageUrl}" alt="${product.name}" class="h-full w-full object-cover" loading="lazy">`
+              }
+            </div>
+            <div class="p-4">
+              <h3 class="font-bold text-lg text-gray-800">${product.name}</h3>
+              <p class="text-2xl font-bold text-teal-600 mt-1">₹${product.price}</p>
+              <p class="text-sm text-gray-500">Stock: ${product.quantity} units</p>
+              
+              <div class="flex gap-2 mt-4">
+                <button onclick="window.openProductModal('${encodedProd}')" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg text-sm font-medium transition-all">Edit</button>
+                <button onclick="window.deleteProduct('${product._id}')" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg text-sm font-medium transition-all">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.renderUserProducts = function() {
+      const container = document.getElementById('userProductsGrid');
+      const searchTerm = document.getElementById('productSearch')?.value.toLowerCase() || '';
+      
+      const filteredProducts = products.filter(p => 
+        p.name.toLowerCase().includes(searchTerm)
+      );
+      
+      if (filteredProducts.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-12">
+            <div class="text-6xl mb-4">🔍</div>
+            <p class="text-gray-500 text-lg">No products found</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredProducts.map(product => {
+        const isEmoji = product.imageUrl && product.imageUrl.length <= 4;
+        
+        return `
+          <div class="product-card gradient-card rounded-2xl shadow-xl overflow-hidden cursor-pointer" onclick="window.openProductDetail('${product._id}')">
+            <div class="h-48 gradient-blue flex items-center justify-center">
+              ${isEmoji ? 
+                `<span class="text-8xl">${product.imageUrl}</span>` : 
+                `<img src="${product.imageUrl}" alt="${product.name}" class="h-full w-full object-cover" loading="lazy">`
+              }
+            </div>
+            <div class="p-4">
+              <h3 class="font-bold text-lg text-gray-800">${product.name}</h3>
+              <p class="text-2xl font-bold text-teal-600 mt-1">₹${product.price}</p>
+              <p class="text-sm text-gray-500">Available: ${product.quantity} units</p>
+              <button class="w-full mt-4 gradient-btn text-white py-3 rounded-xl font-semibold">View Details</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.filterUserProducts = function() {
+      renderUserProducts();
+    };
+
+    // ==================== PRODUCT DETAIL ====================
+    let selectedQuantity = 1;
+    let selectedProduct = null;
+
+    window.openProductDetail = function(id) {
+      selectedProduct = products.find(p => p._id === id);
+      if (!selectedProduct) return;
+      
+      selectedQuantity = 1;
+      renderProductDetail();
+      document.getElementById('productDetailModal').classList.remove('hidden');
+    };
+
+    window.renderProductDetail = function() {
+      const product = selectedProduct;
+      const isEmoji = product.imageUrl && product.imageUrl.length <= 4;
+      const total = product.price * selectedQuantity;
+
+      document.getElementById('productDetailContent').innerHTML = `
+        <div class="text-center mb-6">
+          <div class="h-48 gradient-blue rounded-xl flex items-center justify-center mb-4">
+            ${isEmoji ? 
+              `<span class="text-8xl">${product.imageUrl}</span>` : 
+              `<img src="${product.imageUrl}" alt="${product.name}" class="h-full w-full object-cover rounded-xl" loading="lazy">`
+            }
+          </div>
+          <h3 class="font-bold text-2xl text-gray-800">${product.name}</h3>
+          <p class="text-3xl font-bold text-teal-600 mt-2">₹${product.price} <span class="text-sm font-normal text-gray-500">per unit</span></p>
+        </div>
+        
+        <div class="flex items-center justify-center gap-4 mb-6">
+          <button onclick="window.changeQuantity(-1)" class="qty-btn bg-gray-200 hover:bg-gray-300 text-gray-700">−</button>
+          <span class="text-2xl font-bold w-12 text-center">${selectedQuantity}</span>
+          <button onclick="window.changeQuantity(1)" class="qty-btn gradient-btn text-white">+</button>
+        </div>
+        
+        <div class="gradient-blue rounded-xl p-4 text-white text-center mb-6">
+          <p class="text-sm opacity-80">Total Amount</p>
+          <p class="text-3xl font-bold">₹${total.toLocaleString()}</p>
+        </div>
+        
+        <button onclick="window.orderViaWhatsApp()" class="w-full bg-green-500 hover:bg-green-600 text-white py-4 rounded-xl font-bold text-lg transition-all flex items-center justify-center gap-2">
+          <span class="text-2xl">💬</span> Order via WhatsApp
+        </button>
+      `;
+    };
+
+    window.changeQuantity = function(delta) {
+      const newQty = selectedQuantity + delta;
+      if (newQty >= 1 && newQty <= selectedProduct.quantity) {
+        selectedQuantity = newQty;
+        renderProductDetail();
+      }
+    };
+
+    window.orderViaWhatsApp = function() {
+      const product = selectedProduct;
+      const total = product.price * selectedQuantity;
+      const message = encodeURIComponent(
+        `Hello, I want to order:\n\nProduct: ${product.name}\nQuantity: ${selectedQuantity}\nTotal Price: ₹${total.toLocaleString()}\n\nPlease confirm availability.`
+      );
+      window.open(`https://wa.me/91${config.whatsapp_number}?text=${message}`, '_blank');
+    };
+
+    window.closeProductDetailModal = function() {
+      document.getElementById('productDetailModal').classList.add('hidden');
+      selectedProduct = null;
+    };
+
+    // ==================== STOCK TABLE ====================
+    window.renderStockTable = function() {
+      const tbody = document.getElementById('stockTableBody');
+      
+      if (products.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-4 py-8 text-center text-gray-500">No products in stock</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = products.map((product, index) => `
+        <tr class="border-b hover:bg-gray-50 transition-colors">
+          <td class="px-4 py-4">${index + 1}</td>
+          <td class="px-4 py-4 font-mono text-sm">${product._id.substring(0,8)}...</td>
+          <td class="px-4 py-4 font-medium">${product.name}</td>
+          <td class="px-4 py-4">₹${product.price.toLocaleString()}</td>
+          <td class="px-4 py-4">${product.quantity}</td>
+          <td class="px-4 py-4 text-sm">${new Date(product.createdAt).toLocaleDateString()}</td>
+        </tr>
+      `).join('');
+    };
+
+    window.downloadStockPDF = function() {
+      showToast('Downloading Stock Report...', 'success');
+      // Mock PDF gen
+      window.print();
+    };
+
+    // ==================== ANALYSIS ====================
+    window.initSalesChart = function() {
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      if(salesChart) salesChart.destroy();
+      
+      salesChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: products.map(p => p.name).slice(0, 5),
+          datasets: [{
+            data: products.map(p => p.price * p.quantity).slice(0, 5),
+            backgroundColor: ['#2a9d8f', '#e76f51', '#f4a261', '#264653', '#e9c46a']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }
+      });
+    };
+    
+    // ==================== CLICK OUTSIDE TO CLOSE MENUS ====================
+    document.addEventListener('click', (e) => {
+      const adminMenu = document.getElementById('adminMenu');
+      const userMenu = document.getElementById('userMenu');
+      
+      if (!e.target.closest('#adminMenu') && !e.target.closest('#adminMenuButton')) {
+        adminMenu?.classList.add('hidden');
+      }
+      
+      if (!e.target.closest('#userMenu') && !e.target.closest('#userMenuButton')) {
+        userMenu?.classList.add('hidden');
+      }
+    });
+
+    // ==================== INITIALIZE ====================
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cd50d240528b2b1',t:'MTc3MDk5MzMxNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
